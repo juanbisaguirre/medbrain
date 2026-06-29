@@ -1,0 +1,74 @@
+:root {
+  /* Color Palette - Premium Medical/SaaS Theme */
+  --primary-color: #0F52BA; /* Sapphire Blue */
+  --primary-hover: #0a3d8c;
+  --secondary-color: #00B4D8; /* Light Blue */
+  --accent-color: #FF7B00; /* Subtle orange for important actions */
+  
+  /* Backgrounds */
+  --bg-main: #f4f7f6;
+  --bg-card: rgba(255, 255, 255, 0.7); /* For Glassmorphism */
+  
+  /* Text */
+  --text-primary: #2b2d42;
+  --text-secondary: #8d99ae;
+  --text-inverse: #ffffff;
+  
+  /* Status */
+  --success: #2a9d8f;
+  --error: #e63946;
+  --warning: #e9c46a;
+
+  /* Layout & Borders */
+  --border-radius: 12px;
+  --border-radius-lg: 20px;
+  --border-color: rgba(255, 255, 255, 0.5);
+  --box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --box-shadow-hover: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+  --transition: all 0.3s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-main: #121212;
+    --bg-card: rgba(30, 30, 30, 0.7);
+    --text-primary: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-outfit), sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--box-shadow);
+}
+
+/* Global utility classes */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
