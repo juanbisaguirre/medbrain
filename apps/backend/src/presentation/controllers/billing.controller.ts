@@ -3,6 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { AuthGuard } from '@nestjs/passport';
 import { ProcessPaymentCommand } from '../../application/billing/commands/process-payment.command';
 import { GetInvoicesQuery } from '../../application/billing/queries/get-invoices.query';
+import { GetDailyCashRegisterQuery } from '../../application/billing/queries/get-daily-cash-register.query';
 
 @Controller('billing')
 @UseGuards(AuthGuard('jwt'))
@@ -16,6 +17,12 @@ export class BillingController {
   async getInvoices(@Req() req: any) {
     const tenantId = req.user.tenantId;
     return this.queryBus.execute(new GetInvoicesQuery(tenantId));
+  }
+
+  @Get('daily-summary')
+  async getDailySummary(@Req() req: any) {
+    const tenantId = req.user.tenantId;
+    return this.queryBus.execute(new GetDailyCashRegisterQuery(tenantId, new Date()));
   }
 
   @Post('invoices/:id/payments')

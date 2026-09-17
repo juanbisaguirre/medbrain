@@ -45,7 +45,7 @@ export default function InventoryPage() {
   const fetchInventory = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch('http://localhost:3000/inventory/items', {
+      const res = await fetch('http://localhost:3001/inventory/items', {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Error al cargar inventario');
@@ -59,7 +59,7 @@ export default function InventoryPage() {
   const fetchWarehouses = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch('http://localhost:3000/inventory/warehouses', {
+      const res = await fetch('http://localhost:3001/inventory/warehouses', {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Error al cargar almacenes');
@@ -95,7 +95,7 @@ export default function InventoryPage() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const res = await fetch('http://localhost:3000/inventory/consume', {
+      const res = await fetch('http://localhost:3001/inventory/consume', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

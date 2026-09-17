@@ -14,13 +14,23 @@ export class GetAppointmentsHandler implements IQueryHandler<GetAppointmentsQuer
   async execute(query: GetAppointmentsQuery): Promise<any[]> {
     const whereClause: any = { tenantId: query.tenantId };
     
-    if (query.professionalId) {
-      whereClause.professionalId = query.professionalId;
-    }
+    if (query.professionalId) whereClause.professionalId = query.professionalId;
+    if (query.branchId) whereClause.branchId = query.branchId;
+    // We could add date filtering here using Between(startOfDay, endOfDay) if we want.
 
     const appointments = await this.appointmentRepository.find({
       where: whereClause,
-      relations: { patient: true, professional: true },
+      relations: { 
+        patient: true, 
+        professional: true,
+        branch: true,
+        room: true,
+        patientInsurance: {
+          plan: {
+            insurance: true
+          }
+        }
+      },
       order: { startTime: 'ASC' },
     });
 
@@ -29,7 +39,10 @@ export class GetAppointmentsHandler implements IQueryHandler<GetAppointmentsQuer
       patientId: app.patientId,
       patientName: `${app.patient.firstName} ${app.patient.lastName}`,
       professionalId: app.professionalId,
-      professionalName: app.professional.email,
+      professionalName: `${app.professional.firstName} ${app.professional.lastName}`,
+      branchName: app.branch?.name,
+      roomName: app.room?.name,
+      insuranceName: app.patientInsurance ? `${app.patientInsurance.plan.insurance.name} - ${app.patientInsurance.plan.name}` : null,
       startTime: app.startTime,
       endTime: app.endTime,
       reason: app.reason,

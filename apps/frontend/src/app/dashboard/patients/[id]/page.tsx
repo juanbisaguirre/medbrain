@@ -35,9 +35,18 @@ export default function PatientProfilePage() {
   const router = useRouter();
   const patientId = params.id as string;
 
-  const [activeTab, setActiveTab] = useState<'ehr' | 'consultations' | 'prescriptions'>('ehr');
+  const [activeTab, setActiveTab] = useState<'ehr' | 'consultations' | 'prescriptions' | 'insurances'>('ehr');
   const [data, setData] = useState<any>(null);
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
+  const [patientInsurances, setPatientInsurances] = useState<any[]>([]);
+  const [insurancesList, setInsurancesList] = useState<any[]>([]);
+  const [selectedInsuranceId, setSelectedInsuranceId] = useState('');
+  const [insurancePlans, setInsurancePlans] = useState<any[]>([]);
+  
+  // Insurance form state
+  const [insuranceForm, setInsuranceForm] = useState({ planId: '', affiliateNumber: '' });
+  const [isAssigningInsurance, setIsAssigningInsurance] = useState(false);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isSavingRecord, setIsSavingRecord] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -109,10 +118,76 @@ export default function PatientProfilePage() {
       if (presRes.ok) {
         setPrescriptions(await presRes.json());
       }
+
+      // Fetch patient insurances
+      const patInsRes = await fetch(`http://localhost:3001/patients/${patientId}/insurances`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (patInsRes.ok) {
+        setPatientInsurances(await patInsRes.json());
+      }
+
+      // Fetch global insurances list
+      const allInsRes = await fetch(`http://localhost:3001/insurances`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (allInsRes.ok) {
+        setInsurancesList(await allInsRes.json());
+      }
     } catch (err) {
       console.error(err);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedInsuranceId) {
+      setInsurancePlans([]);
+      return;
+    }
+    const fetchPlans = async () => {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const res = await fetch(`http://localhost:3001/insurances/${selectedInsuranceId}/plans`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) setInsurancePlans(await res.json());
+      } catch (err) { console.error(err); }
+    };
+    fetchPlans();
+  }, [selectedInsuranceId]);
+
+  const handleAssignInsurance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!insuranceForm.planId || !insuranceForm.affiliateNumber) return;
+    setIsAssigningInsurance(true);
+    try {
+      const token = localStorage.getItem('accessToken');
+      const res = await fetch(`http://localhost:3001/patients/${patientId}/insurances`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          planId: insuranceForm.planId,
+          affiliateNumber: insuranceForm.affiliateNumber,
+          isPrimary: true
+        }),
+      });
+      if (res.ok) {
+        alert('Cobertura asignada con éxito');
+        setInsuranceForm({ planId: '', affiliateNumber: '' });
+        setSelectedInsuranceId('');
+        await fetchData();
+      } else {
+        alert('Error al asignar cobertura');
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsAssigningInsurance(false);
     }
   };
 
@@ -264,6 +339,12 @@ export default function PatientProfilePage() {
         >
           Recetas Médicas
         </button>
+        <button 
+          className={`${styles.tabBtn} ${activeTab === 'insurances' ? styles.tabActive : ''}`}
+          onClick={() => setActiveTab('insurances')}
+        >
+          Cobertura Médica
+        </button>
       </div>
 
       {activeTab === 'ehr' && (
@@ -378,6 +459,79 @@ export default function PatientProfilePage() {
                 </table>
               </div>
             ))
+          )}
+        </div>
+      )}
+
+      {activeTab === 'insurances' && (
+        <div className={styles.timeline}>
+          <div className="glass-panel" style={{ padding: '24px', marginBottom: '24px' }}>
+            <h3 style={{ marginTop: 0, marginBottom: '16px', fontSize: '1.1rem' }}>Asignar Nueva Cobertura</h3>
+            <form onSubmit={handleAssignInsurance} style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: '200px' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', marginBottom: '6px' }}>Obra Social / Prepagas</label>
+                <select 
+                  style={{ width: '100%', padding: '0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  value={selectedInsuranceId}
+                  onChange={(e) => setSelectedInsuranceId(e.target.value)}
+                  required
+                >
+                  <option value="">-- Seleccionar --</option>
+                  {insurancesList.map(ins => (
+                    <option key={ins.id} value={ins.id}>{ins.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: '150px' }}>
+                <label style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block', marginBottom: '6px' }}>Plan</label>
+                <select 
+                  style={{ width: '100%', padding: '0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  value={insuranceForm.planId}
+                  onChange={(e) => setInsuranceForm({...insuranceForm, planId: e.target.value})}
+                  required
+                  disabled={!selectedInsuranceId}
+                >
+                  <option value="">-- Plan --</option>
+                  {insurancePlans.map(plan => (
+                    <option key={plan.id} value={plan.id}>{plan.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: '200px' }}>
+                <Input 
+                  label="Número de Afiliado" 
+                  value={insuranceForm.affiliateNumber} 
+                  onChange={e => setInsuranceForm({...insuranceForm, affiliateNumber: e.target.value})} 
+                  required
+                />
+              </div>
+              <div style={{ paddingBottom: '2px' }}>
+                <Button type="submit" isLoading={isAssigningInsurance}>Asignar</Button>
+              </div>
+            </form>
+          </div>
+
+          <h3 style={{ fontSize: '1.1rem', marginBottom: '16px', color: 'var(--text-primary)' }}>Coberturas Activas</h3>
+          {patientInsurances.length === 0 ? (
+            <div style={{ color: 'var(--text-secondary)', padding: '20px', background: '#f8fafc', borderRadius: '8px' }}>El paciente no tiene obras sociales asignadas.</div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {patientInsurances.map((pi: any) => (
+                <div key={pi.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', padding: '16px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
+                  <div>
+                    <h4 style={{ margin: '0 0 4px 0', fontSize: '1.05rem', color: '#0f172a' }}>
+                      {pi.plan?.insurance?.name || 'Obra Social'} - Plan {pi.plan?.name || ''}
+                    </h4>
+                    <div style={{ color: '#64748b', fontSize: '0.9rem' }}>
+                      N° Afiliado: {pi.affiliateNumber} {pi.isPrimary && <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '2px 8px', borderRadius: '12px', fontSize: '0.75rem', marginLeft: '8px', fontWeight: 600 }}>Principal</span>}
+                    </div>
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '0.85rem' }}>
+                    Asignada: {new Date(pi.createdAt).toLocaleDateString()}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

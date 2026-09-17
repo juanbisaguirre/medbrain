@@ -26,6 +26,7 @@ import { NotificationsModule } from './infrastructure/notifications/notification
 
 import { SpecialtyEntity, BranchEntity, RoomEntity } from './infrastructure/database/entities/organization.entity';
 import { PrescriptionEntity, PrescriptionItemEntity } from './infrastructure/database/entities/ehr.entity';
+import { HealthInsuranceEntity, HealthInsurancePlanEntity, PatientInsuranceEntity } from './infrastructure/database/entities/insurance.entity';
 
 import { ScheduleModule } from '@nestjs/schedule';
 import { NotificationLogEntity } from './infrastructure/database/entities/notification-log.entity';
@@ -48,9 +49,9 @@ import { NotificationLogEntity } from './infrastructure/database/entities/notifi
         InvoiceEntity, PaymentEntity, InvoiceItemEntity, WarehouseEntity, 
         ItemEntity, BatchEntity, StockMovementEntity, SpecialtyEntity, 
         BranchEntity, RoomEntity, PrescriptionEntity, PrescriptionItemEntity,
-        NotificationLogEntity
+        NotificationLogEntity, HealthInsuranceEntity, HealthInsurancePlanEntity, PatientInsuranceEntity
       ],
-      synchronize: false, // Using migrations now
+      synchronize: true, // For rapid development
     }),
     AuthModule,
     PatientsModule,

@@ -15,6 +15,12 @@ export class UserEntity {
   @JoinColumn({ name: 'tenant_id' })
   tenant: TenantEntity;
 
+  @Column({ nullable: true })
+  firstName: string;
+
+  @Column({ nullable: true })
+  lastName: string;
+
   @Column()
   @Index({ unique: true })
   email: string;

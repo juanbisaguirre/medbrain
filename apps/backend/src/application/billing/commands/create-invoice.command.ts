@@ -4,5 +4,6 @@ export class CreateInvoiceCommand {
     public readonly patientId: string,
     public readonly appointmentId: string | null,
     public readonly amount: number,
+    public readonly items?: { description: string; quantity: number; unitPrice: number; }[],
   ) {}
 }

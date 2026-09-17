@@ -5,6 +5,7 @@ import { HealthInsuranceEntity, HealthInsurancePlanEntity, PatientInsuranceEntit
 import { InsurancesController } from '../../presentation/controllers/insurances.controller';
 import { CreateInsuranceHandler } from '../../application/insurances/commands/create-insurance.handler';
 import { GetInsurancesHandler } from '../../application/insurances/queries/get-insurances.handler';
+import { GetInsurancePlansHandler } from '../../application/insurances/queries/get-insurance-plans.handler';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { GetInsurancesHandler } from '../../application/insurances/queries/get-i
   providers: [
     CreateInsuranceHandler,
     GetInsurancesHandler,
+    GetInsurancePlansHandler,
   ],
 })
 export class InsurancesModule {}

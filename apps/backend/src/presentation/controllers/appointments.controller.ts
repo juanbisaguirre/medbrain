@@ -14,16 +14,14 @@ export class AppointmentsController {
   ) {}
 
   @Get()
-  async getAppointments(@Req() req: any, @Query('professionalId') professionalId?: string) {
+  async getAppointments(@Req() req: any, @Query('professionalId') professionalId?: string, @Query('branchId') branchId?: string) {
     const tenantId = req.user.tenantId;
-    // Basic RBAC: If user is professional, only return their appointments.
-    // If Admin/Receptionist, return all. (Simplified for this V1).
     let targetProfessionalId = professionalId;
     if (req.user.role === 'PROFESSIONAL') {
       targetProfessionalId = req.user.userId;
     }
     
-    return this.queryBus.execute(new GetAppointmentsQuery(tenantId, targetProfessionalId));
+    return this.queryBus.execute(new GetAppointmentsQuery(tenantId, targetProfessionalId, branchId));
   }
 
   @Post()
@@ -34,9 +32,12 @@ export class AppointmentsController {
         tenantId,
         body.patientId,
         body.professionalId,
+        body.branchId,
+        body.roomId,
         body.startTime,
         body.endTime,
         body.reason,
+        body.patientInsuranceId,
       ),
     );
     return { id: appointmentId, message: 'Appointment created successfully' };
@@ -46,7 +47,7 @@ export class AppointmentsController {
   async updateStatus(
     @Req() req: any,
     @Param('id') id: string,
-    @Body('status') status: 'SCHEDULED' | 'COMPLETED' | 'CANCELED' | 'NO_SHOW',
+    @Body('status') status: 'SCHEDULED' | 'CONFIRMED' | 'WAITING_ROOM' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELED' | 'NO_SHOW',
   ) {
     const tenantId = req.user.tenantId;
     await this.commandBus.execute(

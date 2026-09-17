@@ -13,7 +13,7 @@ export class CreateAppointmentHandler implements ICommandHandler<CreateAppointme
   ) {}
 
   async execute(command: CreateAppointmentCommand): Promise<string> {
-    const { tenantId, patientId, professionalId, startTime, endTime, reason } = command;
+    const { tenantId, patientId, professionalId, branchId, roomId, startTime, endTime, reason, patientInsuranceId } = command;
 
     if (new Date(startTime) >= new Date(endTime)) {
       throw new BadRequestException('End time must be after start time');
@@ -34,25 +34,28 @@ export class CreateAppointmentHandler implements ICommandHandler<CreateAppointme
       throw new BadRequestException('Professional already has an appointment in this time slot');
     }
 
-    // Check for overlap for the patient
-    const overlappingPatient = await this.appointmentRepository.findOne({
+    // Check for overlap for the room
+    const overlappingRoom = await this.appointmentRepository.findOne({
       where: {
         tenantId,
-        patientId,
+        roomId,
         status: 'SCHEDULED',
         startTime: LessThan(new Date(endTime)),
         endTime: MoreThan(new Date(startTime)),
       },
     });
 
-    if (overlappingPatient) {
-      throw new BadRequestException('Patient already has an appointment in this time slot');
+    if (overlappingRoom) {
+      throw new BadRequestException('Room already booked in this time slot');
     }
 
     const appointment = this.appointmentRepository.create({
       tenantId,
       patientId,
       professionalId,
+      branchId,
+      roomId,
+      patientInsuranceId,
       startTime: new Date(startTime),
       endTime: new Date(endTime),
       reason,

@@ -80,11 +80,20 @@ export class GetMainMetricsHandler implements IQueryHandler<GetMainMetricsQuery>
       monthlyRevenue = paymentsThisMonth.reduce((sum, p) => sum + Number(p.amount), 0);
     }
 
+    // 4. Mock Trends for Premium Dashboard
+    // In a real scenario, we'd query the previous period and calculate the delta.
+    const trends = {
+      patients: { value: 12.5, isPositive: true },
+      appointments: { value: 5.2, isPositive: true },
+      revenue: { value: 8.4, isPositive: true },
+    };
+
     return {
       totalPatients,
       appointmentsTodayCount,
       upcomingAppointments: mappedUpcoming,
       monthlyRevenue,
+      trends,
     };
   }
 }

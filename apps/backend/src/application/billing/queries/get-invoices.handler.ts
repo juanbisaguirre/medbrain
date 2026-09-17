@@ -14,15 +14,31 @@ export class GetInvoicesHandler implements IQueryHandler<GetInvoicesQuery> {
   async execute(query: GetInvoicesQuery): Promise<any[]> {
     const invoices = await this.invoiceRepository.find({
       where: { tenantId: query.tenantId },
-      relations: { patient: true, items: true, payments: true },
+      relations: { 
+        patient: true, 
+        items: true, 
+        payments: true,
+        appointment: {
+          patientInsurance: {
+            plan: {
+              insurance: true
+            }
+          }
+        }
+      },
       order: { issueDate: 'DESC' },
     });
 
     return invoices.map(inv => {
       const totalPaid = inv.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+      let insuranceName = null;
+      if (inv.appointment && inv.appointment.patientInsurance) {
+        insuranceName = `${inv.appointment.patientInsurance.plan.insurance.name} - ${inv.appointment.patientInsurance.plan.name}`;
+      }
       return {
         id: inv.id,
         patientName: `${inv.patient.firstName} ${inv.patient.lastName}`,
+        insuranceName,
         amount: Number(inv.amount),
         totalPaid,
         status: inv.status,

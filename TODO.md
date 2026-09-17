@@ -1,7 +1,7 @@
 # TODO
 
 ## Pendiente
-- [ ] Módulo 5: Dashboard Principal y Métricas (Dashboard, Stats).
+- [x] Módulo 5: Dashboard Principal y Métricas (Dashboard, Stats).
 
 ## En progreso
 - [ ] Presentación continua de avances al cliente.

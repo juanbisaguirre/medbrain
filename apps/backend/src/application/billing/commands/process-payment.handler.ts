@@ -33,6 +33,12 @@ export class ProcessPaymentHandler implements ICommandHandler<ProcessPaymentComm
       throw new BadRequestException('Invoice is canceled');
     }
 
+    // If the invoice amount is 0, it means it's an open invoice awaiting pricing
+    if (Number(invoice.amount) === 0) {
+      invoice.amount = amount;
+      await this.invoiceRepository.save(invoice);
+    }
+
     // Calculate current total paid
     const totalPaid = invoice.payments.reduce((sum, p) => sum + Number(p.amount), 0);
     const amountToPay = Number(invoice.amount) - totalPaid;
